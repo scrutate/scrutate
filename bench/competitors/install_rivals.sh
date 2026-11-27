@@ -6,6 +6,7 @@
 # PREFIX/versions.json records what was installed; yardstick.py puts it in its output.
 # livegrep is built by build_livegrep.sh (bazel); Milvus runs from claude-context.compose.yml.
 set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
 PREFIX=$(mkdir -p "$1" && cd "$1" && pwd)
 mkdir -p "$PREFIX/bin" "$PREFIX/src"
 cd "$PREFIX/src"
@@ -43,8 +44,12 @@ unzip_to clangd.zip "$PREFIX" && chmod +x "$PREFIX"/clangd_23.1.0/bin/* && ln -s
 fetch https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz 5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864 node.tar.xz
 tar xJf node.tar.xz -C "$PREFIX" && for b in node npm npx; do ln -sf "$PREFIX/node-v26.13.1-linux-x64/bin/$b" "$PREFIX/bin/$b"; done
 export PATH="$PREFIX/bin:$PATH"
-npm install -g --prefix "$PREFIX/npm" --silent pyright@1.1.414 && ln -sf "$PREFIX/npm/bin/pyright" "$PREFIX/npm/bin/pyright-langserver" "$PREFIX/bin/"
-npm install --prefix "$PREFIX/claude-context" --silent @zilliz/claude-context-core@0.1.16
+# npm ci installs the lockfiles in npm/ beside this script, every package checked against its integrity hash
+for p in pyright claude-context; do
+  mkdir -p "$PREFIX/$p" && cp "$here/npm/$p/package.json" "$here/npm/$p/package-lock.json" "$PREFIX/$p/"
+  npm ci --prefix "$PREFIX/$p" --silent
+done
+ln -sf "$PREFIX/pyright/node_modules/.bin/pyright" "$PREFIX/pyright/node_modules/.bin/pyright-langserver" "$PREFIX/bin/"
 
 fetch https://go.dev/dl/go1.27.4.linux-amd64.tar.gz 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 go.tar.gz
 tar xzf go.tar.gz -C "$PREFIX"

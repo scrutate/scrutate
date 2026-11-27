@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "dependencies": {
+    "@zilliz/claude-context-core": "0.1.16"
+  }
+}

@@ -1,0 +1,45 @@
+# CodeQL on every push to main, every pull request and once a week, so a new query shows up without
+# a code change: Rust, Python, the JavaScript and TypeScript of the editor extension and the
+# workflows themselves, each read from source (build-mode none), its findings sent to code
+# scanning. This file is the advanced setup, so the repository's CodeQL default setup stays off:
+# GitHub refuses the results of one while the other is on.
+name: codeql
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "29 5 * * 2"
+permissions: {}
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read # checkout
+      security-events: write # the analyze step uploads its results to code scanning
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python, rust]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the Rust extractor runs cargo, which needs rust-toolchain.toml's toolchain
+      - if: matrix.language == 'rust'
+        run: rustup toolchain install --no-self-update
+      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          category: /language:${{ matrix.language }}

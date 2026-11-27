@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The checks of .github/workflows/ci.yml, security.yml and benchmarks.yml that a Linux box can run,
 # for the commit checked out here. tools/gate_map.json names, for every step of those workflows
-# (`run:` and `uses:`), and of release.yml, fuzz-weekly.yml, jetbrains.yml and scorecard.yml, the step below that
-# covers it or why only CI runs it; tools/gate_parity.py (the gate-parity step) fails when a
-# workflow step is missing from the map, so the two cannot drift.
+# (`run:` and `uses:`), and of release.yml, fuzz-weekly.yml, jetbrains.yml, scorecard.yml and
+# codeql.yml, the step below that covers it or why only CI runs it; tools/gate_parity.py (the
+# gate-parity step) fails when a workflow step is missing from the map, so the two cannot drift.
 #   bash tools/ci_gate.sh [--quick|--bench]
 #   bash tools/ci_gate.sh --key [--quick|--bench]   # the result file that run would use here
 #   (no flag)  every step below
@@ -62,11 +62,12 @@ step() {
   local name=$1 t0=$SECONDS; shift
   if "$@" >"$log" 2>&1; then say "PASS $name ($((SECONDS - t0)) s)"; else say "FAIL $name ($((SECONDS - t0)) s)"; tail -40 "$log"; fail=1; fi
 }
-# this lane's venv with python[test] (pytest, PyYAML) and maturin, as the Python job installs them;
+# this lane's venv with python[test] (pytest, PyYAML), maturin and ruff, as the Python job installs them;
 # a venv made before /srv/venv-epoch (a trim or a full disk may have cut it) is made again once
 pyvenv() {
   if [ ! "$target/pyvenv/.ok" -nt /srv/venv-epoch ]; then rm -rf "$target/pyvenv"; /usr/bin/python3 -m venv "$target/pyvenv" || return 1; fi
-  "$target/pyvenv/bin/pip" install -q -e "python[test]" maturin -c python/constraints.txt || return 1
+  "$target/pyvenv/bin/pip" install -q --require-hashes -r python/locks/lint.txt || return 1
+  "$target/pyvenv/bin/pip" install -q --no-deps --no-build-isolation -e python || return 1
   touch "$target/pyvenv/.ok"
 }
 # the Python job's tree checks (ci.yml "python"): committed images, charts and document heads are
@@ -126,7 +127,7 @@ function_order() {
 }
 # ci.yml pre-commit job: the hook from this commit, with pre-commit 4.7.0 in this lane's venv
 pre_commit() {
-  pyvenv && "$target/pyvenv/bin/pip" install -q pre-commit==4.7.0 || return 1
+  pyvenv && "$target/pyvenv/bin/pip" install -q --require-hashes -r python/locks/pre-commit.txt || return 1
   PATH="$(dirname "$(realpath "$bin")"):$target/pyvenv/bin:$PATH" bash tools/test_precommit.sh "$PWD"
 }
 if [ "$mode" != "--bench" ]; then

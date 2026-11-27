@@ -148,8 +148,10 @@ jobs:
       - run: |
           for f in LICENSE-APACHE LICENSE-MIT; do cmp "$f" "crates/scrutate/$f" && cmp "$f" "crates/scrutate-py/$f" && cmp "$f" "python/$f" || exit 1; done
           python3 -c "import sys; v = open('integrations/vscode/LICENSE').read(); sys.exit(not all(open(f).read().strip() in v for f in ('LICENSE-MIT', 'LICENSE-APACHE')))"
-      # the versions the Python tests were last run with
-      - run: pip install -e "python[test]" maturin ruff -c python/constraints.txt
+      # the versions the Python tests were last run with, by hash (tools/lock_python.sh)
+      - run: |
+          pip install --require-hashes -r python/locks/lint.txt
+          pip install --no-deps --no-build-isolation -e python
       # tools/ci_gate.sh, the gate a Linux box runs, covers every step or names why only CI does
       - name: every CI step is in the gate's map
         run: python3 tools/gate_parity.py
@@ -211,7 +213,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install maturin pytest -c python/constraints.txt
+      - run: python -m pip install --require-hashes -r python/locks/wheel.txt
       - run: cargo build --release -p scrutate --locked
       - name: build, install and test the wheel
         run: |
@@ -545,7 +547,7 @@ jobs:
           python-version: "3.13"
       - name: the hook from this commit passes without duplicates and fails with one
         run: |
-          python -m pip install pre-commit==4.7.0
+          python -m pip install --require-hashes -r python/locks/pre-commit.txt
           chmod +x bin/scrutate
           PATH="$GITHUB_WORKSPACE/bin:$PATH" bash tools/test_precommit.sh "$GITHUB_WORKSPACE"
   bitbucket-template:
@@ -567,10 +569,7 @@ jobs:
       - name: the template on a push, in debian:bookworm-slim
         run: |
           cd "$RUNNER_TEMP"
-          w=bitbucket_pipeline_runner-0.6.4-py3-none-any.whl
-          curl -sSfL --retry 5 --retry-all-errors -o "$w" "https://files.pythonhosted.org/packages/py3/b/bitbucket-pipeline-runner/$w"
-          echo "614209d936fd9618485cc9a968529f17d7d509ec493cd0c68fb44c9c26268064  $w" | sha256sum -c -
           python -m venv pr
-          pr/bin/pip install --quiet "./$w"
+          pr/bin/pip install --quiet --require-hashes -r "$GITHUB_WORKSPACE/python/locks/pipeline-runner.txt"
           pr/bin/pipeline-runner --version
           bash "$GITHUB_WORKSPACE/tools/test_ci_templates.sh" bitbucket "$GITHUB_WORKSPACE/bin/scrutate" "$RUNNER_TEMP/pr/bin/pipeline-runner"

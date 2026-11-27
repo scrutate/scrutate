@@ -67,8 +67,8 @@
   "step": "for f in LICENSE-APACHE LICENSE-MIT; do cmp \"$f\" \"crates/scrutate/$f\" && cmp \"$f",
   "by": "gate: licences"
  },
- "ci.yml:python:8a12708bdd": {
-  "step": "pip install -e \"python[test]\" maturin ruff -c python/constraints.txt",
+ "ci.yml:python:6fbae32402": {
+  "step": "pip install --require-hashes -r python/locks/lint.txt",
   "by": "gate: python-bindings"
  },
  "ci.yml:python:a22c9bba4e": {
@@ -127,8 +127,8 @@
   "step": "rustup toolchain install --no-self-update",
   "by": "setup: the box's ci_setup.sh installs rust-toolchain.toml's toolchain and targets"
  },
- "ci.yml:wheels:09673e960c": {
-  "step": "python -m pip install maturin pytest -c python/constraints.txt",
+ "ci.yml:wheels:f88ced12b3": {
+  "step": "python -m pip install --require-hashes -r python/locks/wheel.txt",
   "by": "ci-only: the wheel matrix runs interpreters and platforms the boxes lack (free-threaded 3.14t and 3.15t, 3.15's abi3t wheel, macOS, Windows, arm64); the abi3 wheel is python-bindings"
  },
  "ci.yml:wheels:089759143a": {
@@ -339,7 +339,7 @@
   "step": "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
   "by": "ci-only: a step of the gitlab-template job, which only CI runs"
  },
- "ci.yml:pre-commit:0cda1f5064": {
+ "ci.yml:pre-commit:71d7aaa039": {
   "step": "the hook from this commit passes without duplicates and fails with one",
   "by": "gate: pre-commit"
  },
@@ -355,7 +355,7 @@
   "step": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
   "by": "setup: the box's python3, and the lane venv the gate makes"
  },
- "ci.yml:bitbucket-template:a94b6871aa": {
+ "ci.yml:bitbucket-template:bb1570a452": {
   "step": "the template on a push, in debian:bookworm-slim",
   "by": "ci-only: the template runs in a debian:bookworm-slim container, and the boxes run no docker for the gate"
  },
@@ -822,5 +822,21 @@
  "fuzz-weekly.yml:barrier-stress:4a4989beee": {
   "step": "cargo test --release -p scrutate --lib --locked a_file_written_just_before_a_call",
   "by": "gate: test-stress"
+ },
+ "codeql.yml:analyze:e0521f9657": {
+  "step": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+  "by": "ci-only: a step of the CodeQL job, which only CI runs"
+ },
+ "codeql.yml:analyze:1d683d04c2": {
+  "step": "rustup toolchain install --no-self-update",
+  "by": "ci-only: a step of the CodeQL job, which only CI runs"
+ },
+ "codeql.yml:analyze:a47401db22": {
+  "step": "github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066",
+  "by": "ci-only: CodeQL uploads its results to code scanning, which only a run on GitHub can do"
+ },
+ "codeql.yml:analyze:a464cafd97": {
+  "step": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
+  "by": "ci-only: CodeQL uploads its results to code scanning, which only a run on GitHub can do"
  }
 }

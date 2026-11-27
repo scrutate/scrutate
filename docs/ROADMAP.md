@@ -83,9 +83,8 @@ docs/RELEASING.md, public (done), tag `v0.1.0`.
 - A comment on GitLab merge requests (R-12.16; on GitHub the Action's `comment: true` posts
   `scrutate review` on a pull request, and the GitLab template saves it as a Code Quality report),
   and weekly benchmark runs for the dashboard (R-4.5).
-- Now that `ci.yml` is green, one job or setting each (docs/research/github-ci-2026-11.md): wheels
-  to PyPI by trusted publishing (the jobs are in `release.yml` and wait for the `PYPI_PUBLISH`
-  variable), and CodeQL default setup for Rust, a repository setting the owner turns on (no file).
+- Now that `ci.yml` is green (docs/research/github-ci-2026-11.md): wheels to PyPI by trusted
+  publishing (the jobs are in `release.yml` and wait for the `PYPI_PUBLISH` variable).
 
 ## Next
 

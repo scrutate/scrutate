@@ -8,13 +8,24 @@
 # desktop's libraries; integrations/vscode/README.md) and anything that needs GitHub itself.
 set -euo pipefail
 step() { echo; echo "=== $* ==="; }
-export DEBIAN_FRONTEND=noninteractive CARGO_TERM_COLOR=never
+export DEBIAN_FRONTEND=noninteractive CARGO_TERM_COLOR=never PIP_ROOT_USER_ACTION=ignore
 apt-get update -qq && apt-get install -y -qq curl build-essential git ripgrep sqlite3 musl-tools file xz-utils > /dev/null
-curl -sSf --retry 5 --retry-all-errors https://sh.rustup.rs | sh -s -- -y --default-toolchain none --profile minimal > /dev/null 2>&1
+arch=$(uname -m)
+fetch() { # url sha256 file, as bench/competitors/install_rivals.sh
+  curl -sSfL --retry 5 --retry-all-errors -o "$3" "$1"
+  echo "$2  $3" | sha256sum -c - > /dev/null
+}
+# rustup-init 1.29.3, checked against the SHA-256 static.rust-lang.org publishes beside it
+case $arch in
+  x86_64) sum=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55 ;;
+  aarch64) sum=9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282 ;;
+  *) echo "no rustup-init checksum for $arch"; exit 1 ;;
+esac
+fetch "https://static.rust-lang.org/rustup/archive/1.29.3/$arch-unknown-linux-gnu/rustup-init" "$sum" /tmp/rustup-init
+chmod +x /tmp/rustup-init && /tmp/rustup-init -y --default-toolchain none --profile minimal > /dev/null 2>&1
 export PATH=$HOME/.cargo/bin:$PATH
 mkdir -p /work && tar -C /src --exclude=./.claude --exclude=./target --exclude=./dist --exclude=./dist-linux --exclude=node_modules --exclude=./bench/results --exclude=.vscode-test -cf - . | tar -C /work -xf -
 cd /work
-arch=$(uname -m)
 export RUSTFLAGS="-D warnings"
 
 step "toolchain from rust-toolchain.toml"
@@ -46,9 +57,10 @@ python3 bench/musl_vs_glibc.py target/release/scrutate "$m" crates | tail -2
 
 step "python job"
 python3 --version
-pip install -q --root-user-action=ignore -e "python[test]" maturin -c python/constraints.txt 2>&1 | tail -2
+pip install -q --require-hashes -r python/locks/lint.txt 2>&1 | tail -2
+pip install -q --no-deps --no-build-isolation -e python 2>&1 | tail -2
 maturin build --release --strip -m crates/scrutate-py/Cargo.toml -o target/wheels 2>&1 | tail -1
-pip install -q --root-user-action=ignore --force-reinstall --no-deps target/wheels/scrutate-*.whl
+pip install -q --force-reinstall --no-deps target/wheels/scrutate-*.whl
 python -c "import scrutate; print(scrutate.__version__)"
 (cd python && SCRUTATE_BIN=/work/target/release/scrutate python -m pytest -q -rf tests 2>&1 | tail -6)
 python bench/differential.py --cases 200 --seed 3 2>&1 | tail -2

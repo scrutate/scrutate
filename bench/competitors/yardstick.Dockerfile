@@ -13,6 +13,7 @@ FROM ubuntu@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcec
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl xz-utils zstd git build-essential python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 COPY bench/competitors/install_rivals.sh /tmp/
+COPY bench/competitors/npm /tmp/npm
 RUN bash /tmp/install_rivals.sh /opt/rivals && rm -rf /opt/rivals/src
 COPY --from=livegrep /out /opt/livegrep
 ENV PATH=/opt/rivals/bin:$PATH ZOEKT_BIN_DIR=/opt/rivals/bin CLAUDE_CONTEXT_DIR=/opt/rivals/claude-context LIVEGREP_BIN_DIR=/opt/livegrep \

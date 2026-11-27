@@ -443,7 +443,8 @@ Before the first tag, set in the repository settings:
 | tag ruleset | on `v*` |
 | environment `release` | a required reviewer and the deployment rule "tags `v*`"; the publishing job waits for it |
 | environment `rehearsal` | no reviewer, the `main` branch only; a dry run's sign-and-publish job runs in it (GitHub makes it on first use when it is missing, with no rule) |
-| immutable releases, push protection, CodeQL default setup | |
+| immutable releases, push protection | |
+| CodeQL default setup | off: `codeql.yml` is the advanced setup, and GitHub refuses its results while default setup is on |
 
 The release job makes a draft, attaches every file, then publishes, the order immutable releases
 need. Its notes are the version's section of `CHANGELOG.md`. The files are the archives, each

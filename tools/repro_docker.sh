@@ -14,7 +14,10 @@ build='
   set -eo pipefail
   export CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
   if ! command -v rustup > /dev/null; then
-    curl -sSf https://sh.rustup.rs | sh -s -- -y -q --profile minimal --default-toolchain none > /dev/null
+    # rustup-init 1.29.3 for linux/arm64, checked against the SHA-256 static.rust-lang.org publishes beside it
+    curl -sSf --retry 5 -o /tmp/rustup-init https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-unknown-linux-gnu/rustup-init
+    echo "9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282  /tmp/rustup-init" | sha256sum -c - > /dev/null
+    chmod +x /tmp/rustup-init && /tmp/rustup-init -y -q --profile minimal --default-toolchain none > /dev/null
   fi
   mkdir -p /build && tar -C /src --exclude=./.claude --exclude=./target --exclude=./dist --exclude=.scrutate --exclude=./fuzz -cf - . | tar -C /build -xf -
   command -v python3 > /dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null; }

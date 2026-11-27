@@ -8,6 +8,16 @@ incompatible index by itself, and that is never breaking.
 
 ## [Unreleased]
 
+### Security
+- CodeQL (`.github/workflows/codeql.yml`) checks the Rust, Python, JavaScript, TypeScript and
+  workflow files on every push to main, every pull request and once a week.
+- CI installs every Python package by hash: `pip install --require-hashes` from `python/locks/`,
+  which `tools/lock_python.sh` writes from `python/constraints.txt`.
+- `bench/competitors/install_rivals.sh` installs pyright and claude-context with `npm ci` from
+  committed lockfiles.
+- `tools/ci_rehearsal.sh` and `tools/repro_docker.sh` install rustup-init 1.29.3 checked by its
+  SHA-256, no longer piping sh.rustup.rs into a shell.
+
 ## [0.1.0] - 2026-11-18
 
 First release. How each part works is in [ARCHITECTURE](docs/ARCHITECTURE.md), the flags and
