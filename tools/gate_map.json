@@ -823,19 +823,19 @@
   "step": "cargo test --release -p scrutate --lib --locked a_file_written_just_before_a_call",
   "by": "gate: test-stress"
  },
- "codeql.yml:analyze:e0521f9657": {
+ "codeql.yml:analyze:bff8c274dc": {
   "step": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
   "by": "ci-only: a step of the CodeQL job, which only CI runs"
  },
- "codeql.yml:analyze:1d683d04c2": {
+ "codeql.yml:analyze:53961d0e7e": {
   "step": "rustup toolchain install --no-self-update",
   "by": "ci-only: a step of the CodeQL job, which only CI runs"
  },
- "codeql.yml:analyze:a47401db22": {
+ "codeql.yml:analyze:957eb73eda": {
   "step": "github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066",
   "by": "ci-only: CodeQL uploads its results to code scanning, which only a run on GitHub can do"
  },
- "codeql.yml:analyze:a464cafd97": {
+ "codeql.yml:analyze:959ea18526": {
   "step": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
   "by": "ci-only: CodeQL uploads its results to code scanning, which only a run on GitHub can do"
  }

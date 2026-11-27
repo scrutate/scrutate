@@ -1,0 +1,37 @@
+# Advisories in claude-context's dependency tree that the yardstick cannot reach. This lockfile is
+# a benchmark rival's, installed only in bench/competitors/yardstick.Dockerfile, and nothing in it
+# ships with scrutate. @zilliz/claude-context-core 0.1.16, its latest release, needs glob ^10 and
+# langchain ^0.3 (with it langsmith ^0.3, uuid ^10 and zod ^3), so the fixed versions do not fit.
+# Drop an entry once a claude-context-core release takes the fix.
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+reason = "glob: claude-context-core declares glob ^10 but never loads it (no glob require in its dist/)"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch: only glob depends on it, and glob is never loaded"
+
+[[IgnoredVulns]]
+id = "GHSA-3644-q5cj-c5c7"
+reason = "langsmith: public prompt pull; nothing here pulls a LangSmith prompt (only langchain's text splitter runs)"
+
+[[IgnoredVulns]]
+id = "GHSA-fw9q-39r9-c252"
+reason = "langsmith: tracing client; tracing runs only with LANGSMITH_TRACING or LANGCHAIN_TRACING_V2 set, which the yardstick never sets"
+
+[[IgnoredVulns]]
+id = "GHSA-rr7j-v2q5-chgv"
+reason = "langsmith: streaming redaction in traces; tracing never runs here (no LANGSMITH_TRACING or LANGCHAIN_TRACING_V2)"
+
+[[IgnoredVulns]]
+id = "GHSA-v34v-rq6j-cj6p"
+reason = "langsmith: SSRF through the tracing endpoint; tracing never runs here (no LANGSMITH_TRACING or LANGCHAIN_TRACING_V2)"
+
+[[IgnoredVulns]]
+id = "GHSA-w5hq-g745-h8pq"
+reason = "uuid: needs a caller-provided buffer to v3/v5/v6; langchain's one call is v5(identifier, UUID5_NAMESPACE), with no buffer"
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+reason = "zod: needs untrusted input validated against a constrained collection; the yardstick runs only langchain's text splitter, on a local corpus"

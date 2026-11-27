@@ -10,11 +10,13 @@ incompatible index by itself, and that is never breaking.
 
 ### Security
 - CodeQL (`.github/workflows/codeql.yml`) checks the Rust, Python, JavaScript, TypeScript and
-  workflow files on every push to main, every pull request and once a week.
+  workflow files on every push to main, every pull request and once a week. Test code is left
+  out.
 - CI installs every Python package by hash: `pip install --require-hashes` from `python/locks/`,
   which `tools/lock_python.sh` writes from `python/constraints.txt`.
 - `bench/competitors/install_rivals.sh` installs pyright and claude-context with `npm ci` from
-  committed lockfiles.
+  committed lockfiles. claude-context's lifts qs to 6.17.1, and its `osv-scanner.toml` names the
+  advisories the yardstick cannot reach, each with the reason.
 - `tools/ci_rehearsal.sh` and `tools/repro_docker.sh` install rustup-init 1.29.3 checked by its
   SHA-256, no longer piping sh.rustup.rs into a shell.
 

@@ -1,8 +1,10 @@
 # CodeQL on every push to main, every pull request and once a week, so a new query shows up without
 # a code change: Rust, Python, the JavaScript and TypeScript of the editor extension and the
 # workflows themselves, each read from source (build-mode none), its findings sent to code
-# scanning. This file is the advanced setup, so the repository's CodeQL default setup stays off:
-# GitHub refuses the results of one while the other is on.
+# scanning. Test code is left out: the secret-redaction tests build fake secrets and print them
+# when an assertion fails, and none of it ships. This file is the advanced setup, so the
+# repository's CodeQL default setup stays off: GitHub refuses the results of one while the other
+# is on.
 name: codeql
 on:
   push:
@@ -25,6 +27,8 @@ jobs:
     permissions:
       contents: read # checkout
       security-events: write # the analyze step uploads its results to code scanning
+    env:
+      CODEQL_EXTRACTOR_RUST_OPTION_CARGO_CFG_OVERRIDES: "-test" # Rust as it ships: no #[cfg(test)] modules
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +44,8 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          config: |
+            paths-ignore: ["**/tests/**", "**/test/**"]
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: /language:${{ matrix.language }}

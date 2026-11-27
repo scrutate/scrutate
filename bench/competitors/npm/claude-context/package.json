@@ -2,5 +2,8 @@
   "private": true,
   "dependencies": {
     "@zilliz/claude-context-core": "0.1.16"
+  },
+  "overrides": {
+    "qs": "^6.16.1"
   }
 }
